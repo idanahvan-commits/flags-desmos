@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d2237">
+<title>מסביב לעולם במערכת הצירים</title>
+<style>
+:root{color-scheme:dark;--bg:#091a2d;--panel:#102a41;--panel2:#173650;--gold:#f0d593;--gold2:#d1ab62;--text:#f8fbff;--muted:#bbcddd;--line:#36536c;--dark:#142b40;--teal:#8ee0d8}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,"Noto Sans Hebrew","Segoe UI",sans-serif}body{min-height:100dvh;background:radial-gradient(ellipse at 78% 8%,rgba(46,94,125,.40),transparent 48%),radial-gradient(ellipse at 13% 78%,rgba(40,94,105,.22),transparent 45%),linear-gradient(145deg,#08192b,#102a41 52%,#091a2d);color:var(--text)}
+button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #8ee0d8;outline-offset:4px}button:disabled{cursor:default}button,a{touch-action:manipulation}a{color:inherit;text-decoration:none}button{color:inherit}
+.shell{min-height:100dvh;max-width:1460px;margin:auto;padding:20px clamp(20px,4vw,58px) 12px;display:flex;flex-direction:column}
+.header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:0 0 18px;border-bottom:1px solid rgba(240,213,147,.27)}
+.brand{display:flex;align-items:flex-start;gap:14px}
+.bsd{font-size:13px;color:var(--gold);position:absolute;top:9px;right:clamp(20px,4vw,58px)}
+.brand h1{font-size:clamp(23px,3vw,42px);line-height:1.13;letter-spacing:-.02em;color:var(--gold);margin:17px 0 3px;font-weight:800}
+.brand p{margin:0;font-size:clamp(12px,1.35vw,16px);color:var(--muted)}
+.headerActions{display:flex;align-items:center;gap:8px;flex-shrink:0;margin-top:9px}
+.control{background:#17354c;border:1px solid #46617a;border-radius:12px;min-height:44px;padding:9px 15px;display:inline-flex;gap:8px;align-items:center;justify-content:center;font-weight:700;white-space:nowrap;transition:background .18s,border .18s}
+.control:hover{background:#234b65;border-color:var(--gold)}.iconBtn{width:44px;padding:0;font-size:23px;line-height:1}.desmosBtn{font-size:15px}
+.main{flex:1;display:flex;flex-direction:column;min-height:0;padding:22px 0 12px}
+.selectionLabel{font-size:16px;margin:0 0 13px;color:var(--muted);text-align:center}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:1080px;width:100%;margin:0 auto}
+.tile{position:relative;min-height:145px;border:1px solid #64809a;border-radius:18px;background:linear-gradient(145deg,#203d56,#142d43);padding:18px 12px;color:var(--text);font-size:clamp(22px,3vw,35px);font-weight:750;display:grid;place-items:center;transition:background .2s,border .2s,transform .2s,box-shadow .2s;overflow:hidden}
+.tile::before{content:"";position:absolute;inset:9px;border:1px solid rgba(240,213,147,.15);border-radius:12px;pointer-events:none}
+.tile:hover{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 8px 30px #0003}
+.tile[aria-pressed=true]{background:linear-gradient(135deg,#f3dda3,#cda860);border-color:#f5e3b4;color:#142a3c;box-shadow:0 4px 24px rgba(209,171,98,.18)}
+.tile[aria-pressed=true]::before{border-color:rgba(39,56,71,.24)}
+body.hasSelection .tile{min-height:64px;font-size:clamp(18px,2.1vw,26px);border-radius:13px;padding:12px 10px}
+body.hasSelection .tile::before{inset:5px;border-radius:9px}body.hasSelection .selectionLabel{display:none}
+.welcome{flex:1;min-height:225px;display:grid;place-content:center;text-align:center;gap:15px;color:var(--muted);padding:35px 10px}
+.welcome .globe{width:104px;height:104px;border-radius:50%;border:1px solid #b9a56d;position:relative;margin:auto;background:radial-gradient(circle at 45% 35%,#2d5368,#122d42 72%);box-shadow:0 0 44px rgba(215,187,119,.1)}
+.globe::before{content:"";position:absolute;inset:13px 32px;border:1px solid var(--gold2);border-radius:50%}
+.globe::after{content:"";position:absolute;inset:32px 13px;border:1px solid var(--gold2);border-radius:50%}
+.globe .eq{height:1px;background:var(--gold2);position:absolute;top:50%;right:0;left:0}
+.globe .meridian{width:1px;background:var(--gold2);position:absolute;right:50%;top:0;bottom:0}
+.welcome h2{font-size:clamp(20px,2.6vw,31px);font-weight:500;color:var(--gold);margin:0}
+.welcome p{margin:0;font-size:17px}
+.stage{margin:20px auto 0;width:100%;flex:1;display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:18px;align-items:stretch;animation:appear .25s ease}
+[hidden]{display:none!important}
+@keyframes appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.visual,.interaction{background:linear-gradient(155deg,rgba(20,49,71,.98),rgba(11,32,49,.98));border:1px solid #36566d;border-radius:20px;min-width:0;padding:clamp(15px,2.2vw,30px)}
+.visual{display:flex;flex-direction:column;justify-content:center;gap:17px;min-height:0;position:relative}
+.visualHeading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.visualHeading h2{font-size:clamp(23px,2.5vw,34px);color:var(--gold);margin:0;line-height:1.1}
+.axis-toggle{display:flex;align-items:center;gap:8px;font-weight:700;border:1px solid #496b80;background:#15364a;border-radius:10px;padding:8px 10px;min-height:38px;white-space:nowrap;font-size:13px}
+.axis-toggle[aria-pressed=true]{color:#112b3c;background:#8ed9d1;border-color:#8ed9d1}
+.flagWrap{display:grid;place-items:center;flex:1;min-height:0;padding:3px 17px}
+.flag{direction:ltr;position:relative;width:100%;max-width:510px;aspect-ratio:3/2;box-shadow:0 10px 23px #0004;outline:1px solid #bfd0de;overflow:visible;isolation:isolate;background:white;--ox:50%;--oy:50%}
+.flag-fr{background:linear-gradient(to right,#002395 0 33.333333%,#fff 33.333333% 66.666667%,#ed2939 66.666667% 100%)}
+.flag-nl{background:linear-gradient(to bottom,#AE1C28 0 33.333333%,#fff 33.333333% 66.666667%,#21468B 66.666667% 100%)}
+.flag-mg{background:linear-gradient(to right,#fff 0 33.333333%,transparent 33.333333%),linear-gradient(to bottom,#FC3D32 0 50%,#007E3A 50% 100%);--ox:33.333333%}
+.axes{position:absolute;inset:0;pointer-events:none;font-family:Arial,sans-serif;font-size:13px}
+.axisX,.axisY{position:absolute;background:#243546;box-shadow:0 0 1px #fff,0 0 1px #fff}
+.axisX{height:2px;top:var(--oy);left:0;right:-8px}.axisY{width:2px;left:var(--ox);top:-8px;bottom:0}
+.axisX::after{content:"";position:absolute;right:-1px;top:-3px;border-left:7px solid #243546;border-top:4px solid transparent;border-bottom:4px solid transparent}
+.axisY::after{content:"";position:absolute;top:-1px;left:-3px;border-bottom:7px solid #243546;border-left:4px solid transparent;border-right:4px solid transparent}
+.axisText{position:absolute;background:rgba(255,255,255,.94);color:#142a3c;font:bold 12px Arial;padding:2px 4px;border-radius:3px;line-height:1}
+.axisText-x{left:calc(100% + 7px);top:calc(var(--oy) - 16px)}.axisText-y{left:calc(var(--ox) + 6px);top:-13px}.axisText-o{left:calc(var(--ox) + 5px);top:calc(var(--oy) + 5px)}
+.bounds{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;padding-top:2px}
+.boundsLabel{font-size:13px;color:var(--muted)}
+.bound{font-family:Consolas,monospace;direction:ltr;display:inline-flex;border:1px solid #426079;background:#0c2437;border-radius:8px;padding:7px 10px;color:#e6f4ff;font-size:14px;white-space:nowrap}
+.interaction{display:flex;flex-direction:column;gap:12px;justify-content:center}
+.kicker{color:var(--teal);font-weight:700;font-size:14px;letter-spacing:.01em;margin-bottom:4px}
+.interaction h2{font-size:clamp(21px,2.4vw,32px);margin:0 0 8px;line-height:1.25}
+.questionList{margin:8px 0 15px;padding:0;list-style:none;display:grid;gap:10px}
+.questionList li{padding:11px 13px;border-right:3px solid #bba268;background:#17384e;border-radius:9px;font-size:clamp(15px,1.55vw,20px);line-height:1.45}
+.reveal{background:linear-gradient(135deg,#f3dda4,#d8b666);color:#14263a;border:1px solid #f6e6b9;border-radius:12px;padding:12px 16px;font-size:clamp(16px,1.7vw,21px);font-weight:800;min-height:48px;width:100%;box-shadow:0 6px 18px #0003;transition:filter .15s}
+.reveal:hover{filter:brightness(1.07)}
+.answerHeader{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
+.answerHeader h2{margin:0}.smallBack{background:transparent;border:1px solid #537087;color:var(--muted);padding:7px 10px;border-radius:9px;font-weight:600;font-size:13px;white-space:nowrap}
+.smallBack:hover{background:#173d55;color:#fff}
+.tabs{display:flex;gap:5px;border:1px solid #46627a;border-radius:10px;padding:4px;background:#0d2437}
+.tab{flex:1;border:0;padding:8px 10px;border-radius:7px;background:transparent;color:#c9dbe9;font-weight:700;font-size:14px}
+.tab[aria-pressed=true]{background:#d9be82;color:#152b3e}
+.exprList{display:grid;gap:7px;margin:9px 0}
+.expr{display:grid;grid-template-columns:minmax(89px,.72fr) minmax(0,1fr) auto;align-items:center;gap:9px;background:#0b2234;border:1px solid #405d72;border-radius:10px;padding:8px 10px;min-height:51px}
+.colorName{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:15px}
+.swatch{width:19px;height:19px;border-radius:4px;display:inline-block;flex:none;border:1px solid #abc1d2}
+.expr code{font-family:Consolas,"Courier New",monospace;direction:ltr;text-align:center;font-weight:700;font-size:clamp(16px,1.8vw,22px);color:#f7f9fc;white-space:nowrap}
+.copy{background:#23465a;border:1px solid #537587;border-radius:8px;padding:8px 10px;color:#f4fbff;min-height:36px;white-space:nowrap;font-size:13px;font-weight:700}
+.copy:hover{background:#327087}.copy.copied{background:#226b5b;border-color:#83d8bf}
+.insight{background:rgba(107,195,183,.1);border:1px solid rgba(123,205,192,.35);border-radius:10px;padding:10px 12px;margin:6px 0;font-size:clamp(13px,1.25vw,16px);color:#cdece7;line-height:1.55}
+.insight strong{color:#90e0d6}.answerNote{color:#c7d4df;font-size:13px;line-height:1.5;margin:3px 0}
+.polarLead{font-size:14px;line-height:1.45;color:#e4edf2;margin:4px 0 6px}
+.polarLead code{direction:ltr;display:inline-block;font-family:Consolas,monospace;color:var(--gold);font-weight:700}
+.angleRow{display:grid;grid-template-columns:minmax(90px,.7fr) minmax(0,1fr) auto;align-items:center;gap:8px;background:#0b2234;border:1px solid #405d72;border-radius:10px;padding:7px 10px;min-height:50px}
+.angleRange{direction:ltr;text-align:center;font:700 clamp(15px,1.7vw,20px) Consolas,monospace;white-space:nowrap}
+.status{min-height:0;font-size:13px;color:var(--teal);margin:0;text-align:center}.status:empty{display:none}
+.footer{display:flex;justify-content:space-between;align-items:center;color:#adc2d2;font-size:12px;border-top:1px solid rgba(240,213,147,.22);padding-top:9px;gap:10px}
+.footer a{color:#d9c28a}.footer .signature{color:#e6ca84}
+[dir=ltr]{unicode-bidi:isolate}
+@media(max-width:900px){.shell{padding-top:21px}.stage{gap:12px}.visual,.interaction{padding:15px}.flagWrap{padding:4px 12px}.visualHeading h2{font-size:24px}.expr,.angleRow{grid-template-columns:minmax(65px,.7fr) minmax(0,1fr) auto;gap:6px;padding:7px}.colorName{font-size:13px;gap:5px}.swatch{width:15px;height:15px}.copy{padding:7px}.bounds{gap:5px}.bound{font-size:12px}}
+@media(max-width:700px){.shell{padding:20px 13px 10px}.header{align-items:center;flex-wrap:wrap;gap:6px;padding-bottom:13px}.brand{width:100%}.brand h1{margin-top:10px;font-size:25px}.headerActions{margin-top:2px;width:100%;justify-content:flex-start}.control{min-height:38px;font-size:13px}.iconBtn{width:40px;font-size:20px}.main{padding-top:15px}.tiles{gap:7px}.tile{min-height:90px;border-radius:11px;font-size:19px;padding:10px 5px}.tile::before{inset:5px;border-radius:7px}body.hasSelection .tile{min-height:49px;font-size:17px}.stage{grid-template-columns:1fr;margin-top:12px}.visual{gap:13px}.visualHeading h2{font-size:24px}.flagWrap{padding:0 16px}.flag{max-width:440px}.interaction{gap:6px}.interaction h2{font-size:23px}.questionList{margin:5px 0 11px}.questionList li{font-size:16px;padding:9px 12px}.expr code{font-size:18px}.footer{margin-top:7px;font-size:11px}.welcome{min-height:280px}}
+@media(min-width:701px) and (max-height:790px){.shell{padding-top:14px;padding-bottom:8px}.header{padding-bottom:12px}.brand h1{font-size:clamp(24px,2.8vw,36px);margin-top:12px}.main{padding-top:14px}.stage{margin-top:14px}.visual,.interaction{padding:18px}.visual{gap:12px}.flagWrap{max-height:310px}.flag{max-width:min(100%,438px)}.questionList{gap:7px;margin:5px 0 10px}.questionList li{padding:8px 12px}.interaction h2{font-size:25px}.exprList{margin:6px 0;gap:6px}.expr,.angleRow{min-height:46px;padding:6px 10px}.insight{padding:8px 10px;margin:4px 0}.interaction{gap:8px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="header">
+  <div class="brand"><span class="bsd">בס״ד</span><div><h1>מסביב לעולם במערכת הצירים</h1><p>חקר בדסמוס · כיתה ז׳</p></div></div>
+  <div class="headerActions"><a class="control desmosBtn" href="https://www.desmos.com/calculator?lang=he" target="_blank" rel="noopener">פתיחת Desmos <span aria-hidden="true">↗</span></a><button class="control iconBtn" id="fullscreen" title="מסך מלא" aria-label="מסך מלא">⛶</button></div>
+</header>
+<main class="main">
+  <p class="selectionLabel">בחרו את הדגל שתרצו לחקור</p>
+  <nav class="tiles" aria-label="בחירת דגל">
+    <button class="tile" data-country="fr" aria-pressed="false">צרפת</button>
+    <button class="tile" data-country="nl" aria-pressed="false">הולנד</button>
+    <button class="tile" data-country="mg" aria-pressed="false">מדגסקר</button>
+  </nav>
+  <section class="welcome" id="welcome">
+    <div class="globe" aria-hidden="true"><span class="eq"></span><span class="meridian"></span></div>
+    <h2>מציירים באמצעות מתמטיקה</h2>
+    <p>בוחרים דגל, חוקרים, ורק אז חושפים את הפתרון.</p>
+  </section>
+  <section class="stage" id="stage" hidden>
+    <section class="visual">
+      <div class="visualHeading"><h2 id="countryTitle"></h2><button class="axis-toggle" id="axisToggle" aria-pressed="false">הצגת צירים</button></div>
+      <div class="flagWrap"><div id="flag" class="flag" role="img"><div class="axes" id="axes" hidden aria-hidden="true"><span class="axisX"></span><span class="axisY"></span><span class="axisText axisText-x">x</span><span class="axisText axisText-y">y</span><span class="axisText axisText-o">0</span></div></div></div>
+      <div class="bounds"><span class="boundsLabel">תחום תצוגה בדסמוס</span><span class="bound" id="xBounds"></span><span class="bound" id="yBounds"></span></div>
+    </section>
+    <section class="interaction" id="interaction" aria-live="polite">
+      <section id="questionPanel">
+        <div class="kicker">חושבים יחד</div>
+        <h2>איך ניצור את הדגל?</h2>
+        <ul class="questionList" id="questions"></ul>
+        <button class="reveal" id="revealBtn">חשיפת התשובה</button>
+      </section>
+      <section id="answerPanel" hidden>
+        <div class="answerHeader"><h2>הפתרון</h2><button class="smallBack" id="hideAnswer">חזרה לחקר</button></div>
+        <div class="tabs" id="methodTabs" hidden><button class="tab" data-method="xy" aria-pressed="true">שיעורי נקודות</button><button class="tab" data-method="angle" aria-pressed="false">זוויות</button></div>
+        <div id="answerContent"></div>
+        <p class="status" id="copyStatus" role="status" aria-live="polite"></p>
+      </section>
+    </section>
+  </section>
+</main>
+<footer class="footer"><span>הדף פועל גם ללא אינטרנט · דסמוס נפתח בנפרד</span><span class="signature">עידן אחוון</span></footer>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const data={
+ fr:{
+  name:"צרפת",flag:"flag-fr",x:"−3 ≤ x ≤ 3",y:"−2 ≤ y ≤ 2",
+  questions:["אילו ערכי X שייכים לכל אחת משלוש הרצועות?","האם בכלל צריך תנאי על Y?","אפשר ליצור את אותו הדגל באמצעות זוויות בלבד, כאשר r > 0?"],
+  rows:[["כחול","#002395","x<-1"],["לבן","#ffffff","-1<x<1"],["אדום","#ed2939","x>1"]],
+  insight:"<strong>למה זוויות בלבד לא מספיקות?</strong> הנקודות (0.5,0) ו-(2,0) נמצאות על אותה קרן, אבל הראשונה בלבן והשנייה באדום."
+ },
+ nl:{
+  name:"הולנד",flag:"flag-nl",x:"−4.5 ≤ x ≤ 4.5",y:"−3 ≤ y ≤ 3",
+  questions:["איזה משתנה קובע עכשיו את הצבע — X או Y?","מה התנאי לכל אחת משלוש הרצועות האופקיות?","מה השתנה בהשוואה לדגל צרפת? האם זוויות בלבד מספיקות?"],
+  rows:[["אדום","#AE1C28","y>1"],["לבן","#ffffff","-1<y<1"],["כחול","#21468B","y<-1"]],
+  insight:"<strong>מחליפים X ב-Y.</strong> הרצועות הופכות לאופקיות. גם כאן, הנקודות (0,0.5) ו-(0,2) נמצאות על אותה קרן אך בצבעים שונים, ולכן זוויות בלבד לא מספיקות."
+ },
+ mg:{
+  name:"מדגסקר",flag:"flag-mg",x:"−2 ≤ x ≤ 4",y:"−2 ≤ y ≤ 2",
+  questions:["מה התנאי על X ו-Y בכל אחד משלושת האזורים?","איזה צבע נמצא בשני הרביעים השמאליים?","האם נוכל ליצור בדיוק את אותו דגל בעזרת r > 0 ותחומי זוויות?"],
+  rows:[["לבן","#ffffff","x<0"],["אדום","#FC3D32","x>0{y>0}"],["ירוק","#007E3A","x>0{y<0}"]],
+  angles:[["לבן","#ffffff","90° – 270°"],["אדום","#FC3D32","0° – 90°"],["ירוק","#007E3A","270° – 360°"]],
+  insight:"<strong>שתי דרכים שקולות:</strong> כל גבולות הצבעים יוצאים מראשית הצירים. לכן אפשר לתאר את אותם האזורים גם בעזרת זוויות."
+ }
+};
+let selected=null,revealed=false,method="xy",showAxes=false,copyTimer=0;
+function resetCopyStatus(){clearTimeout(copyTimer);$("copyStatus").textContent="";}
+function choose(key){
+ if(!data[key]) return;
+ selected=key;revealed=false;method="xy";showAxes=false;resetCopyStatus();
+ document.body.classList.add("hasSelection");
+ document.querySelectorAll(".tile").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.country===key)));
+ const d=data[key];$("countryTitle").textContent="דגל "+d.name;$("flag").className="flag "+d.flag;$("flag").setAttribute("aria-label","דגל "+d.name);
+ $("xBounds").textContent=d.x;$("yBounds").textContent=d.y;
+ $("questions").replaceChildren(...d.questions.map(q=>{const li=document.createElement("li");li.textContent=q;return li;}));
+ $("axisToggle").textContent="הצגת צירים";$("axisToggle").setAttribute("aria-pressed","false");$("axes").hidden=true;
+ $("welcome").hidden=true;$("stage").hidden=false;$("questionPanel").hidden=false;$("answerPanel").hidden=true;
+ $("answerContent").replaceChildren();
+ if(innerWidth<701) $("stage").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth",block:"start"});
+}
+function swatchRow(name,color,value,isAngle=false){
+ const row=document.createElement("div");row.className=isAngle?"angleRow":"expr";
+ const label=document.createElement("div");label.className="colorName";
+ const sw=document.createElement("span");sw.className="swatch";sw.style.background=color;label.append(sw,document.createTextNode(name));row.append(label);
+ const val=document.createElement(isAngle?"div":"code");val.className=isAngle?"angleRange":"";val.dir="ltr";val.textContent=value;row.append(val);
+ const btn=document.createElement("button");btn.type="button";btn.className="copy";btn.textContent=isAngle?"העתק r>0":"העתקה";btn.setAttribute("aria-label",isAngle?"העתקת הביטוי r>0 לצבע "+name:"העתקת תנאי לצבע "+name);
+ btn.addEventListener("click",()=>copyText(isAngle?"r>0":value,btn));row.append(btn);return row;
+}
+function renderAnswer(){
+ if(!selected||!revealed)return;
+ const d=data[selected];const container=$("answerContent");container.replaceChildren();
+ $("methodTabs").hidden=!d.angles;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.method===method)));
+ if(method==="angle"&&d.angles){
+   const intro=document.createElement("p");intro.className="polarLead";intro.innerHTML='בחרו יחידות <strong>מעלות</strong>. בכל שורה כתבו <code>r&gt;0</code> והזינו את גבולות הזווית בשדות θ שמתחת לביטוי.';container.append(intro);
+   const list=document.createElement("div");list.className="exprList";d.angles.forEach(r=>list.append(swatchRow(...r,true)));container.append(list);
+ }else{
+   const list=document.createElement("div");list.className="exprList";d.rows.forEach(r=>list.append(swatchRow(...r)));container.append(list);
+ }
+ const note=document.createElement("p");note.className="answerNote";note.textContent="בחרו צבע לכל שורה בדסמוס. כשהרקע לבן, אפשר להשאיר את האזור הלבן ללא צביעה. התאימו את חלון התצוגה ליחס של הדגל.";container.append(note);
+ const insight=document.createElement("div");insight.className="insight";insight.innerHTML=d.insight;container.append(insight);
+}
+function reveal(){
+ if(!selected)return;revealed=true;method="xy";$("questionPanel").hidden=true;$("answerPanel").hidden=false;renderAnswer();
+ $("hideAnswer").focus({preventScroll:true});
+}
+function hide(){
+ revealed=false;resetCopyStatus();$("answerPanel").hidden=true;$("questionPanel").hidden=false;$("answerContent").replaceChildren();$("revealBtn").focus({preventScroll:true});
+}
+async function copyText(value,btn){
+ let ok=false;
+ try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);ok=true;}}catch(e){}
+ if(!ok){
+  const ta=document.createElement("textarea");ta.value=value;ta.dir="ltr";ta.setAttribute("readonly","");Object.assign(ta.style,{position:"fixed",left:"0",top:"0",opacity:"0",pointerEvents:"none"});document.body.append(ta);ta.select();ta.setSelectionRange(0,value.length);
+  try{ok=document.execCommand("copy");}catch(e){}ta.remove();
+ }
+ resetCopyStatus();
+ if(ok){const old=btn.textContent;btn.textContent="הועתק ✓";btn.classList.add("copied");$("copyStatus").textContent="הביטוי הועתק. כעת אפשר להדביק בדסמוס.";setTimeout(()=>{btn.textContent=old;btn.classList.remove("copied")},1300);copyTimer=setTimeout(()=>{$("copyStatus").textContent="";},2400);}
+ else{$("copyStatus").textContent="העתקה אוטומטית אינה זמינה כאן. סמנו את הביטוי והעתיקו ידנית.";}
+}
+document.querySelectorAll(".tile").forEach(b=>b.addEventListener("click",()=>choose(b.dataset.country)));
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{if(!revealed)return;method=b.dataset.method;resetCopyStatus();renderAnswer();}));
+$("revealBtn").addEventListener("click",reveal);$("hideAnswer").addEventListener("click",hide);
+$("axisToggle").addEventListener("click",()=>{showAxes=!showAxes;$("axes").hidden=!showAxes;$("axisToggle").setAttribute("aria-pressed",String(showAxes));$("axisToggle").textContent=showAxes?"הסתרת צירים":"הצגת צירים";});
+$("fullscreen").addEventListener("click",async()=>{try{if(document.fullscreenElement){await document.exitFullscreen();}else if(document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen();}}catch(e){}});
+document.addEventListener("fullscreenchange",()=>{const b=$("fullscreen");b.title=document.fullscreenElement?"יציאה ממסך מלא":"מסך מלא";b.setAttribute("aria-label",b.title);});
+if(!document.fullscreenEnabled)$("fullscreen").hidden=true;
+</script>
+</body>
+</html>
